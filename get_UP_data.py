@@ -100,10 +100,22 @@ def main(mid: int = DEFAULT_MID, output_path: str = DEFAULT_OUTPUT_PATH) -> None
         output_path: 输出文件路径（默认使用DEFAULT_OUTPUT_PATH）
     """
     user_info = asyncio.run(get_bilibili_user_info(mid))
-    
 
     output_path_obj = Path(output_path)  # 转换为Path对象
     output_path_obj.parent.mkdir(parents=True, exist_ok=True)  # 创建父目录（递归创建，已存在则忽略）
+
+    # 标记获取失败(None)的字段，失败时保留上一次的数据
+    failed_fields = [k for k, v in user_info.items() if k != "update_time" and v is None]
+    if failed_fields and output_path_obj.exists():
+        try:
+            with open(output_path_obj, "r", encoding="utf-8") as f:
+                prev_info = json.load(f)
+            for key in failed_fields:
+                if prev_info.get(key) is not None:
+                    user_info[key] = prev_info[key]
+        except (json.JSONDecodeError, OSError):
+            pass
+    user_info["partial_failed"] = bool(failed_fields)
     
     # 保存到指定路径
     with open(output_path_obj, "w", encoding="utf-8") as f:

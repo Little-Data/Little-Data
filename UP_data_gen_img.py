@@ -9,6 +9,11 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_JSON_FILE = os.path.join(SCRIPT_DIR, "bili", "UP_data.json")
 DEFAULT_BASE_FILENAME = os.path.join(SCRIPT_DIR, "bili", "up_card")
 
+def fmt(value, spec=""):
+    """字段值为 None 时显示占位符，避免格式化/方法调用失败"""
+    return "-" if value is None else format(value, spec)
+
+
 def generate_up_card_html(json_file, theme="light"):
     """根据JSON数据和主题生成完整的HTML内容"""
     # 检查输入JSON文件是否存在
@@ -18,7 +23,7 @@ def generate_up_card_html(json_file, theme="light"):
     with open(json_file, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
-    sign_with_br = data['sign'].replace('\n', '<br>')
+    sign_with_br = (data.get('sign') or '').replace('\n', '<br>')
     
     # 主题样式配置
     themes = {
@@ -50,7 +55,7 @@ def generate_up_card_html(json_file, theme="light"):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{data['name']} - Bilibili数据卡片</title>
+    <title>{fmt(data['name'])} - Bilibili数据卡片</title>
     <style>
         * {{
             margin: 0;
@@ -75,42 +80,42 @@ def generate_up_card_html(json_file, theme="light"):
     <div class="card-container">
         <div align="center">
             <img src="{data['face']}" alt="{data['name']}" width="120" height="120" style="border-radius: 50%; margin-bottom: 10px; border: 3px solid {style['card_bg']};">
-            <h2 style="color: {style['text_primary']};">{data['name']}</h2>
+            <h2 style="color: {style['text_primary']};">{fmt(data['name'])}</h2>
             <p style="color: {style['text_secondary']}; margin-bottom: 20px;">{sign_with_br}</p>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; max-width: 500px; margin: 0 auto;">
                 <div style="background-color: {style['card_bg']}; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <p style="margin: 0; font-size: 14px; color: {style['text_secondary']};">粉丝数</p>
-                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #007bff;">{data['follower']:,}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #007bff;">{fmt(data['follower'], ',')}</p>
                 </div>
                 
                 <div style="background-color: {style['card_bg']}; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <p style="margin: 0; font-size: 14px; color: {style['text_secondary']};">获赞数</p>
-                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #ff6b6b;">{data['like_num']:,}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #ff6b6b;">{fmt(data['like_num'], ',')}</p>
                 </div>
                 
                 <div style="background-color: {style['card_bg']}; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <p style="margin: 0; font-size: 14px; color: {style['text_secondary']};">投稿数</p>
-                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #4ecdc4;">{data['archive_count']}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #4ecdc4;">{fmt(data['archive_count'])}</p>
                 </div>
                 
                 <div style="background-color: {style['card_bg']}; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <p style="margin: 0; font-size: 14px; color: {style['text_secondary']};">等级</p>
-                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #ffd166;">Lv.{data['current_level']}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #ffd166;">Lv.{fmt(data['current_level'])}</p>
                 </div>
                 
                 <div style="background-color: {style['card_bg']}; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <p style="margin: 0; font-size: 14px; color: {style['text_secondary']};">关注数</p>
-                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #06d6a0;">{data['friend']}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #06d6a0;">{fmt(data['friend'])}</p>
                 </div>
                 
                 <div style="background-color: {style['card_bg']}; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <p style="margin: 0; font-size: 14px; color: {style['text_secondary']};">图文总数</p>
-                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #118ab2;">{data['opus']}</p>
+                    <p style="margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #118ab2;">{fmt(data['opus'])}</p>
                 </div>
             </div>
             
-            <p style="margin-top: 20px; color: {style['text_tertiary']}; font-size: 12px;">数据更新时间: {data.get('update_time', '未知')}</p>
+            <p style="margin-top: 20px; color: {style['text_tertiary']}; font-size: 12px;">数据更新时间: {data.get('update_time', '未知')}{'（部分数据获取失败未更新）' if data.get('partial_failed') else ''}</p>
         </div>
     </div>
 </body>
